@@ -15,12 +15,13 @@ enum Role {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(PATRON)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Genre {
@@ -39,6 +40,7 @@ model Book {
   isbn          String   @unique
   description   String?
   publishedYear Int?
+  totalCopies   Int      @default(1)
   genreId       Int
   genre         Genre    @relation(fields: [genreId], references: [id])
   createdAt     DateTime @default(now())
