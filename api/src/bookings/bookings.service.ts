@@ -5,9 +5,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { BookingStatus } from '../generated/prisma/client';
+import type { BookingStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+
+const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
+  'PENDING',
+  'CONFIRMED',
+];
 
 @Injectable()
 export class BookingsService {
@@ -33,20 +38,16 @@ export class BookingsService {
       );
     }
 
-    const conflictingBooking =
-      await this.prisma.booking.findFirst({
-        where: {
-          spaceId: dto.spaceId,
-          status: {
-            in: [
-              BookingStatus.PENDING,
-              BookingStatus.CONFIRMED,
-            ],
-          },
-          startTime: { lt: endTime },
-          endTime: { gt: startTime },
+    const conflictingBooking = await this.prisma.booking.findFirst({
+      where: {
+        spaceId: dto.spaceId,
+        status: {
+          in: ACTIVE_BOOKING_STATUSES,
         },
-      });
+        startTime: { lt: endTime },
+        endTime: { gt: startTime },
+      },
+    });
 
     if (conflictingBooking) {
       throw new ConflictException(
@@ -91,10 +92,7 @@ export class BookingsService {
     return this.prisma.booking.findMany({
       where: {
         status: {
-          in: [
-            BookingStatus.PENDING,
-            BookingStatus.CONFIRMED,
-          ],
+          in: ACTIVE_BOOKING_STATUSES,
         },
         startTime: { lt: end },
         endTime: { gt: start },
