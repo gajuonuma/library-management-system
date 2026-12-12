@@ -248,14 +248,25 @@ The tests cover selected catalogue, authorization, booking validation, and fine-
 
 ## Screenshots
 
-Add genuine screenshots of the deployed application before final submission. Recommended captures:
+1. Home Page/Book catalogue showing the search interface and book cards.
+    > docs\screenshots\home-page.png
 
-1. Book catalogue showing the search interface and book cards.
 2. Book detail page.
-3. Login or registration page.
-4. Weekly space-booking calendar showing the week navigation and booking entries.
+    > docs\screenshots\book-details.png
 
-Screenshots should be saved in the repository (for example, under `docs/screenshots/`) and embedded here using their actual committed file paths. No illustrative or placeholder screenshots are presented as production evidence.
+3. Login page.
+    > docs\screenshots\login.jpg
+
+4. Registration page.
+    > docs\screenshots\registration.jpg
+
+5. Weekly space-booking calendar showing the week navigation and booking entries.
+    > docs\screenshots\booking-calendar.png
+
+6. Booking conflict rejection message
+    > docs\screenshots\booking-conflict-rejection-message.jpg
+
+
 
 ## Documentation
 
