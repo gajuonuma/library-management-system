@@ -1,44 +1,229 @@
 # Library Management System
 
-A library database project built with NestJS, Prisma ORM, and PostgreSQL.
+A full-stack library management application built with NestJS, Prisma ORM, PostgreSQL, React, and Vite. The application supports book catalogue browsing, user authentication, reading lists, borrowing workflows, and library-space reservations through a weekly booking calendar.
 
-## Technologies
+## Features
+
+- Browse and search the public book catalogue.
+- View individual book details and genre information.
+- Register and log in using JWT authentication.
+- Maintain a reading list.
+- Submit and manage book borrow requests.
+- Apply role-based access control for patrons and librarians.
+- View available library spaces.
+- Request library-space reservations through a weekly calendar.
+- Validate API requests and prevent conflicting space bookings under normal sequential request conditions.
+
+## Technology Stack
+
+**Backend**
 - Node.js
 - NestJS
-- Prisma ORM
-- PostgreSQL
 - TypeScript
+- Prisma ORM 7
+- PostgreSQL
+- Passport and JWT
+- class-validator and class-transformer
 
-## Database Models
-- User: Stores library users and their roles.
-- Genre: Stores book categories.
-- Book: Stores book information and references its genre.
+**Frontend**
+- React
+- React Router
+- Vite
 
-The Role enum defines PATRON and LIBRARIAN.
+**Testing**
+- Jest
+- ts-jest
+- NestJS testing utilities
+- Supertest
 
-## Schema Decisions
+## Project Structure
 
-The Book model references Genre through a genreId foreign key and Prisma relation instead of embedding genre information in every book.
+```text
+library-management-system/
+├── api/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   ├── schema.prisma
+│   │   └── seed.ts
+│   ├── src/
+│   ├── test/
+│   ├── .env.example
+│   └── package.json
+├── client/
+│   ├── src/
+│   └── package.json
+├── docs/
+│   └── postman_collection.json
+├── CONTRIBUTIONS.md
+├── DEPLOYMENT.md
+└── README.md
+```
 
-This relational design avoids repeating genre names and descriptions across book records. One genre can be associated with many books, while each book references one genre. Updating a genre therefore does not require updating every associated book.
+## Requirements
 
-The User model uses a Role enum to restrict roles to PATRON and LIBRARIAN.
+- Node.js and npm
+- PostgreSQL database
+- Git
 
-## Setup
+## Local Installation and Setup
 
-Navigate to the API directory and install dependencies:
+### 1. Clone the repository
 
-    cd api
-    npm install
+```bash
+git clone https://github.com/gajuonuma/library-management-system.git
+cd library-management-system
+```
 
-Configure DATABASE_URL in api/.env using api/.env.example as a guide.
+### 2. Configure the backend
 
-## Database Migration
+```bash
+cd api
+npm install
+```
 
-    npx prisma migrate dev --name init
+Create the environment file:
 
-## Seed Database
+```bash
+cp .env.example .env
+```
 
-    npx prisma db seed
+On Windows PowerShell, use:
 
-The seed script creates four genres and sixteen sample books.
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the following variables in `api/.env`:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Secret used to sign JWT tokens |
+| `LIBRARIAN_NAME` | Librarian account name used by the seed process |
+| `LIBRARIAN_EMAIL` | Librarian account email used by the seed process |
+| `LIBRARIAN_PASSWORD` | Librarian account password used by the seed process |
+
+Use your own secure values. Do not commit `.env` or expose production credentials.
+
+### 3. Configure the database
+
+From the `api/` directory, apply the migrations:
+
+```bash
+npx prisma migrate dev --config prisma7.config.ts
+```
+
+Generate the Prisma client:
+
+```bash
+npx prisma generate --config prisma7.config.ts
+```
+
+Run the catalogue seed:
+
+```bash
+npx prisma db seed --config prisma7.config.ts
+```
+
+The catalogue seed creates four genres and sixteen sample books.
+
+The project also includes a separate seed script for library spaces:
+
+```bash
+npx tsx prisma/seed-spaces.ts
+```
+
+### 4. Start the backend
+
+From `api/`:
+
+```bash
+npm run start:dev
+```
+
+The API uses port `3000` by default unless another port is supplied through the `PORT` environment variable.
+
+### 5. Start the frontend
+
+Open another terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+Both the frontend and backend must be running for the complete application workflow.
+
+## API Route Groups
+
+| Route | Purpose |
+|---|---|
+| `/books` | Public book catalogue and librarian book management |
+| `/auth` | Registration and login |
+| `/borrow-requests` | Book borrowing workflow |
+| `/bookings` | Library-space reservations and calendar |
+
+Protected endpoints require authentication. Librarian-only operations additionally require the appropriate user role.
+
+For request examples, consult the Postman collection in `docs/postman_collection.json` and the API controllers in `api/src/`.
+
+## Testing and Build Verification
+
+The following results were obtained locally on 12 December 2026.
+
+| Verification | Result |
+|---|---|
+| NestJS production build | Passed |
+| Backend unit tests | 3 suites, 7 tests passed |
+| Backend end-to-end tests | 1 suite, 8 tests passed |
+| Vite production build | Passed |
+
+Run backend unit tests:
+
+```bash
+cd api
+npm test -- --runInBand
+```
+
+Run backend end-to-end tests:
+
+```bash
+npm run test:e2e -- --runInBand
+```
+
+Build the backend:
+
+```bash
+npm run build
+```
+
+Build the frontend:
+
+```bash
+cd client
+npm run build
+```
+
+These are local verification results. They do not represent verification of a hosted production deployment.
+
+## Live Application
+
+**Deployment status: Pending.**
+
+- Frontend: Not yet deployed.
+- Backend API: Not yet deployed.
+
+Live URLs will be added here after deployment and verification.
+
+## Screenshots
+
+Application screenshots will be added after capturing the actual running application.
+
+## Documentation
+
+- [Deployment Guide](DEPLOYMENT.md)
+- [Contributions](CONTRIBUTIONS.md)
+
