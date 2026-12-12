@@ -74,6 +74,47 @@ export class BookingsService {
     });
   }
 
+  async findActiveSpaces() {
+    return this.prisma.space.findMany({
+      where: { isActive: true },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        capacity: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async findCalendarBookings(start: Date, end: Date) {
+    return this.prisma.booking.findMany({
+      where: {
+        status: {
+          in: [
+            BookingStatus.PENDING,
+            BookingStatus.CONFIRMED,
+          ],
+        },
+        startTime: { lt: end },
+        endTime: { gt: start },
+      },
+      select: {
+        id: true,
+        startTime: true,
+        endTime: true,
+        status: true,
+        space: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: { startTime: 'asc' },
+    });
+  }
+
   async findAll() {
     return this.prisma.booking.findMany({
       include: {

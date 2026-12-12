@@ -1,9 +1,11 @@
 
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -32,10 +34,38 @@ export class BookingsController {
     @Req() request: AuthenticatedRequest,
     @Body() dto: CreateBookingDto,
   ) {
-    return this.bookingsService.create(
-      request.user.id,
-      dto,
+    return this.bookingsService.create(request.user.id, dto);
+  }
+
+  @Get('calendar')
+  getCalendar(
+    @Query('start') start: string,
+    @Query('end') end: string,
+  ) {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+
+    if (
+      !start ||
+      !end ||
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime()) ||
+      endDate <= startDate
+    ) {
+      throw new BadRequestException(
+        'Valid start and end dates are required',
+      );
+    }
+
+    return this.bookingsService.findCalendarBookings(
+      startDate,
+      endDate,
     );
+  }
+
+  @Get('spaces')
+  getSpaces() {
+    return this.bookingsService.findActiveSpaces();
   }
 
   @Get()
